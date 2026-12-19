@@ -1,7 +1,6 @@
 # IMPACD, Level 1, and modifier analysis workflow
 
-This note summarizes the IMPACD-based analysis workflow adapted from the source repo:
-`BenaroyaResearch/Khor_covidvax_response_IMPACD`.
+This note summarizes the IMPACD-based analysis workflow in `analysis/00_cytometry_processing/`. "Source repo" below means that project's original code and README; the README is preserved as `analysis/00_cytometry_processing/docs/SOURCE_README.md`.
 
 It is intended to capture the core analysis logic needed for this repo's vaccine-response work, especially the concepts of:
 
@@ -148,68 +147,5 @@ For this repo, a useful workflow is:
 5. Retain only those deeper populations that remain significant after the modifier comparison
 6. Export kept vs kicked subsets for manual review
 
-## 7) Minimal R template
 
-A practical template matching this logic is:
 
-```r
-library(dplyr)
-
-perform_modifier_analysis <- function(stats_df, parent_population, fdr_cutoff = 0.05) {
-  # Parent population is the level-1 or level-2 node we are testing against child subsets
-  children <- stats_df %>%
-    dplyr::filter(
-      terminal_node == parent_population$terminal_node,
-      depth == parent_population$depth + 1
-    )
-
-  if (parent_population$depth >= 2) {
-    for (m in seq_len(parent_population$depth - 1)) {
-      mod_col <- paste0("modifier_", m)
-      children <- children %>%
-        dplyr::filter(.data[[mod_col]] == parent_population[[mod_col]])
-    }
-  }
-
-  out <- children %>%
-    dplyr::mutate(
-      p_value = NA_real_,
-      modifier_vs_parent = parent_population$subset,
-      kept = NA
-    )
-
-  for (i in seq_len(nrow(children))) {
-    child <- children[i, ]
-    x <- parent_population$value_vec
-    y <- child$value_vec
-
-    pval <- tryCatch(
-      wilcox.test(x, y, exact = FALSE)$p.value,
-      error = function(e) NA_real_
-    )
-
-    out$p_value[i] <- pval
-    out$kept[i] <- pval <= fdr_cutoff
-  }
-
-  out
-}
-```
-
-This is not a production function; it is a conceptual adaptation of the source repo logic meant to keep the analysis traceable and biologically consistent.
-
-## 8) Practical note
-
-The source repo README emphasizes that the modifier analysis is still under active development and should be treated as a structured filtering step rather than a purely automated final answer. The main takeaways for this repo are:
-
-- level 1 is the starting point
-- modifier analysis should respect gating hierarchy and modifier order
-- deeper nodes should be retested against the correct parent, not just any same-terminal-node subset
-- the final interpretation should emphasize biological plausibility and consistency with the gating scheme
-
-## 9) Source repository
-
-Source:
-`BenaroyaResearch/Khor_covidvax_response_IMPACD`
-
-This note is a compact, study-specific adaptation of the README and analysis logic from that project.

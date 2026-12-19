@@ -2,8 +2,6 @@
 
 Analysis code for the manuscript **"Antigen-specific lymphocyte profiling links immune aging and impaired class switching to Down syndrome vaccine response."**
 
-*Citation: to be added on publication.*
-
 ## About the study
 
 People with Down syndrome (DS) and typical controls (Ctrl) were sampled before SARS-CoV-2 mRNA vaccination (T1), about 2 weeks after the vaccine series (T2) and about 6 months after it (T3). This repository contains the code for the following analyses:
